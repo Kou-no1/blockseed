@@ -61,7 +61,15 @@ for name in production + list(modules):
         asset = (path.parent / dependency).resolve().relative_to(DIST).as_posix()
         if asset not in production and asset not in modules:
             errors.append(f"not available offline: {asset} (used in {name})")
-    if re.search(r"https?://", text):
+    request_text = text
+    if path.suffix == ".html":
+        # Neither the fixed share payload nor the namespace in a data: SVG requests a resource.
+        request_text = re.sub(
+            r'(<button [^>]*?)data-share-url="https://manabitane\.jp/blockseed/"',
+            r"\1", request_text,
+        )
+        request_text = request_text.replace("xmlns='http://www.w3.org/2000/svg'", "")
+    if re.search(r"https?://", request_text):
         errors.append(f"external URL in {name}")
     if re.search(r"\b(?:alert|prompt)\s*\(", text) or re.search(r"(?<![.\w])confirm\s*\(", text):
         errors.append(f"native blocking dialog in {name}")
