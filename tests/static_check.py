@@ -61,7 +61,9 @@ for name in production + list(modules):
         asset = (path.parent / dependency).resolve().relative_to(DIST).as_posix()
         if asset not in production and asset not in modules:
             errors.append(f"not available offline: {asset} (used in {name})")
-    if re.search(r"https?://", text):
+    # A user-activated link to the publisher is not a runtime dependency.
+    resources = text.replace('<a href="https://manabitane.jp/"', "<a") if path.suffix == ".html" else text
+    if re.search(r"https?://", resources):
         errors.append(f"external URL in {name}")
     if re.search(r"\b(?:alert|prompt)\s*\(", text) or re.search(r"(?<![.\w])confirm\s*\(", text):
         errors.append(f"native blocking dialog in {name}")
